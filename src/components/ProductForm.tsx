@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import type { Product } from "../App";
 
 interface Props {
@@ -9,6 +9,17 @@ interface Props {
 
 const ProductForm: React.FC<Props> = ({ product, onSave, onCancel }) => {
     const [form, setForm] = useState<Product>(product);
+    const [isValid, setIsValid] = useState(false);
+
+    useEffect(() => {
+        const valid =
+            !!form.name &&
+            form.price !== undefined &&
+            form.price !== null &&
+            form.price > 0 &&
+            !!form.category;
+        setIsValid(valid);
+    }, [form]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -20,17 +31,14 @@ const ProductForm: React.FC<Props> = ({ product, onSave, onCancel }) => {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!form.name || !form.price || !form.category) {
-            alert("Please fill all required fields.");
-            return;
-        }
+        if (!isValid) return;
         onSave(form);
     };
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center">
-            <div className="bg-white p-6 rounded w-96">
-                <h2 className="text-xl font-bold mb-4">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+            <div className="bg-white p-6 rounded-xl w-96 shadow-lg">
+                <h2 className="text-xl font-bold mb-4 text-blue-600">
                     {form.id ? "Edit Product" : "Add Product"}
                 </h2>
                 <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -39,7 +47,7 @@ const ProductForm: React.FC<Props> = ({ product, onSave, onCancel }) => {
                         placeholder="Name *"
                         value={form.name || ""}
                         onChange={handleChange}
-                        className="border px-3 py-2 rounded"
+                        className="border px-4 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400"
                     />
                     <input
                         name="price"
@@ -47,14 +55,14 @@ const ProductForm: React.FC<Props> = ({ product, onSave, onCancel }) => {
                         placeholder="Price *"
                         value={form.price || ""}
                         onChange={handleChange}
-                        className="border px-3 py-2 rounded"
+                        className="border px-4 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400"
                     />
                     <input
                         name="category"
                         placeholder="Category *"
                         value={form.category || ""}
                         onChange={handleChange}
-                        className="border px-3 py-2 rounded"
+                        className="border px-4 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400"
                     />
                     <input
                         name="stock"
@@ -62,27 +70,31 @@ const ProductForm: React.FC<Props> = ({ product, onSave, onCancel }) => {
                         placeholder="Stock"
                         value={form.stock || ""}
                         onChange={handleChange}
-                        className="border px-3 py-2 rounded"
+                        className="border px-4 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400"
                     />
                     <input
                         name="description"
                         placeholder="Description"
                         value={form.description || ""}
                         onChange={handleChange}
-                        className="border px-3 py-2 rounded"
+                        className="border px-4 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400"
                     />
 
-                    <div className="flex justify-end gap-2 mt-3">
+                    <div className="flex justify-end gap-3 mt-3">
                         <button
                             type="button"
                             onClick={onCancel}
-                            className="px-3 py-1 bg-gray-400 text-white rounded"
+                            className="px-4 py-2 bg-gray-400 text-white rounded-lg hover:bg-gray-500"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
-                            className="px-3 py-1 bg-green-500 text-white rounded"
+                            disabled={!isValid}
+                            className={`px-4 py-2 rounded-lg text-white ${isValid
+                                    ? "bg-green-500 hover:bg-green-600"
+                                    : "bg-green-300 cursor-not-allowed"
+                                }`}
                         >
                             Save
                         </button>
